@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fiona's Meadow Garden ♥</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --px-font: 'Press Start 2P', 'Courier New', Courier, monospace;
+      --wood-dark: #4a2810;
+      --wood-mid: #7c471e;
+      --wood-light: #b6733b;
+      --cream: #fffbeb;
+      --cream-dark: #fef3c7;
+      --ink: #3b1d0a;
+      --rose-pink: #ec4899;
+      --rose-pink-hi: #f472b6;
+      --rose-pink-dark: #9d174d;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      background: linear-gradient(180deg, #7dd3fc 0%, #bae6fd 35%, #65c466 36%, #3f9c46 100%);
+      font-family: var(--px-font);
+      color: var(--ink);
+    }
+
+    .meadow-frame {
+      position: relative;
+      width: 100%;
+      max-width: 960px;
+      border: 6px solid var(--wood-dark);
+      background: #6ec6f5;
+      box-shadow:
+        inset 0 0 0 4px var(--wood-light),
+        0 10px 0 rgba(30, 60, 25, 0.35);
+      overflow: hidden;
+    }
+
+    canvas#meadow {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 420 / 256;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      cursor: pointer;
+    }
+
+    .top-hud {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .banner {
+      pointer-events: auto;
+      background: var(--cream);
+      border: 3px solid var(--wood-dark);
+      box-shadow: inset 0 0 0 2px var(--cream-dark), 3px 3px 0 rgba(0,0,0,0.22);
+      padding: 8px 12px;
+      font-size: clamp(9px, 1.5vw, 12px);
+      line-height: 1.5;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: opacity 0.5s ease;
+    }
+
+    .banner.hidden-soft {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .water-meter {
+      display: inline-flex;
+      gap: 3px;
+      align-items: center;
+    }
+
+    .water-pip {
+      width: 10px;
+      height: 10px;
+      border: 2px solid var(--wood-dark);
+      background: #e5e7eb;
+    }
+
+    .water-pip.filled {
+      background: #38bdf8;
+    }
+
+    .px-btn {
+      font-family: var(--px-font);
+      border: 3px solid var(--wood-dark);
+      padding: 8px 12px;
+      font-size: clamp(9px, 1.4vw, 11px);
+      line-height: 1.2;
+      cursor: pointer;
+      box-shadow: inset -2px -2px 0 rgba(0,0,0,0.2), inset 2px 2px 0 rgba(255,255,255,0.45), 3px 3px 0 rgba(0,0,0,0.22);
+      transition: transform 0.08s ease, background-color 0.12s ease;
+    }
+
+    .px-btn:active {
+      transform: translate(1px, 1px);
+    }
+
+    .music-btn {
+      pointer-events: auto;
+      background: var(--cream);
+      color: var(--ink);
+      white-space: nowrap;
+      margin-left: auto;
+    }
+
+    .ask-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 15;
+      display: none;
+    }
+
+    .ask-overlay.active {
+      display: block;
+    }
+
+    .ask-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 3.5%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 20px;
+      pointer-events: none;
+    }
+
+    .yes-btn {
+      pointer-events: auto;
+      background: var(--rose-pink);
+      color: #ffffff;
+      border-color: var(--rose-pink-dark);
+      padding: 10px 20px;
+      font-size: clamp(11px, 1.8vw, 14px);
+    }
+
+    .yes-btn:hover {
+      background: var(--rose-pink-hi);
+    }
+
+    .no-btn {
+      pointer-events: auto;
+      background: #f3f4f6;
+      color: #374151;
+      border-color: #374151;
+      padding: 10px 18px;
+      font-size: clamp(11px, 1.8vw, 14px);
+      position: relative;
+      transition: left 0.12s ease, top 0.12s ease;
+    }
+
+    .modal-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(20, 40, 18, 0.42);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      z-index: 20;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .parchment-card {
+      width: 100%;
+      max-width: 560px;
+      max-height: 100%;
+      overflow-y: auto;
+      background: var(--cream);
+      border: 4px solid var(--wood-dark);
+      box-shadow: inset 0 0 0 3px var(--cream-dark), 6px 6px 0 rgba(0,0,0,0.3);
+      padding: 14px 16px;
+      color: var(--ink);
+    }
+
+    .card-title {
+      font-size: clamp(11px, 1.9vw, 14px);
+      text-align: center;
+      margin: 0 0 12px;
+      color: var(--rose-pink-dark);
+      line-height: 1.5;
+    }
+
+    .field-label {
+      font-size: 9px;
+      color: var(--wood-mid);
+      margin: 10px 0 6px;
+      display: block;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .chip-btn {
+      font-family: var(--px-font);
+      font-size: 9px;
+      line-height: 1.4;
+      padding: 7px 9px;
+      background: #fef9c3;
+      color: var(--ink);
+      border: 2px solid var(--wood-dark);
+      cursor: pointer;
+      box-shadow: 2px 2px 0 rgba(0,0,0,0.16);
+    }
+
+    .chip-btn.selected {
+      background: var(--rose-pink);
+      color: #ffffff;
+      border-color: var(--rose-pink-dark);
+    }
+
+    .px-input {
+      font-family: var(--px-font);
+      font-size: 9px;
+      padding: 6px 8px;
+      border: 2px solid var(--wood-dark);
+      background: #ffffff;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .px-input.full {
+      width: 100%;
+      margin-top: 6px;
+    }
+
+    .submit-row {
+      margin-top: 14px;
+      display: flex;
+      justify-content: center;
+    }
+
+    /* Official Date Ticket */
+    .ticket-wrap {
+      width: 100%;
+      max-width: 500px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ticket-card {
+      width: 100%;
+      background: #fffdf5;
+      border: 4px solid var(--wood-dark);
+      box-shadow: inset 0 0 0 4px #fbcfe8, 6px 6px 0 rgba(0,0,0,0.3);
+      padding: 14px 16px;
+      position: relative;
+    }
+
+    .ticket-header {
+      text-align: center;
+      font-size: clamp(10px, 1.8vw, 13px);
+      color: var(--rose-pink-dark);
+      padding-bottom: 8px;
+      border-bottom: 3px dashed var(--wood-light);
+      line-height: 1.5;
+    }
+
+    .ticket-names {
+      text-align: center;
+      font-size: clamp(11px, 2vw, 15px);
+      color: var(--ink);
+      margin: 10px 0 8px;
+    }
+
+    .ticket-grid {
+      background: var(--cream-dark);
+      border: 2px solid var(--wood-dark);
+      padding: 10px;
+      display: grid;
+      gap: 8px;
+      font-size: clamp(9px, 1.4vw, 10px);
+      line-height: 1.5;
+    }
+
+    .ticket-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ticket-k {
+      color: var(--wood-mid);
+    }
+
+    .ticket-v {
+      color: var(--ink);
+      text-align: right;
+    }
+
+    .ticket-footer {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 3px dashed var(--wood-light);
+      text-align: center;
+      font-size: 8px;
+      color: var(--wood-mid);
+      letter-spacing: 0.5px;
+    }
+
+    .ticket-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .action-primary {
+      background: var(--rose-pink);
+      color: #fff;
+      border-color: var(--rose-pink-dark);
+    }
+
+    .action-secondary {
+      background: var(--cream);
+      color: var(--ink);
+    }
+
+    .sub-links {
+      display: flex;
+      gap: 14px;
+      font-size: 8px;
+    }
+
+    .link-btn {
+      font-family: var(--px-font);
+      font-size: 8px;
+      background: var(--cream);
+      border: 2px solid var(--wood-dark);
+      padding: 5px 8px;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 600px) {
+      .parchment-card {
+        padding: 10px 12px;
+      }
+      .ticket-card {
+        padding: 10px 12px;
+      }
+      .ask-bar {
+        gap: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="meadow-frame" id="frame">
+    <canvas id="meadow" width="420" height="256"></canvas>
+
+    <!-- Top HUD -->
+    <div class="top-hud">
+      <div class="banner" id="banner">
+        <span id="bannerText">Hey Fiona! Click the garden to water it ♥</span>
+        <span class="water-meter" id="waterMeter" aria-label="Water progress">
+          <span class="water-pip"></span>
+          <span class="water-pip"></span>
+          <span class="water-pip"></span>
+          <span class="water-pip"></span>
+        </span>
+      </div>
+      <button class="px-btn music-btn" id="musicBtn" type="button">♪ Music: ON</button>
+    </div>
+
+    <!-- Stage 3: Yes / Runaway No -->
+    <div class="ask-overlay" id="askOverlay">
+      <div class="ask-bar" id="askBar">
+        <button class="px-btn yes-btn" id="yesBtn" type="button">♥ YES!</button>
+        <button class="px-btn no-btn" id="noBtn" type="button">NO</button>
+      </div>
+    </div>
+
+    <!-- Stage 4: Date & Activity Picker -->
+    <div class="modal-overlay" id="pickModal">
+      <div class="parchment-card">
+        <h2 class="card-title">Yay Fiona!! Let's plan our date ♥</h2>
+
+        <span class="field-label">1. Pick a day:</span>
+        <div class="chip-row" id="dayChips">
+          <button type="button" class="chip-btn" data-day-idx="0"></button>
+          <button type="button" class="chip-btn" data-day-idx="1"></button>
+          <button type="button" class="chip-btn" data-day-idx="2"></button>
+          <input type="date" id="customDate" class="px-input" aria-label="Custom date" />
+        </div>
+
+        <span class="field-label">2. Pick a time:</span>
+        <div class="chip-row" id="timeChips">
+          <button type="button" class="chip-btn" data-time="Morning">Morning</button>
+          <button type="button" class="chip-btn" data-time="Afternoon">Afternoon</button>
+          <button type="button" class="chip-btn" data-time="Sunset">Sunset</button>
+          <button type="button" class="chip-btn selected" data-time="Evening">Evening</button>
+        </div>
+
+        <span class="field-label">3. Pick an activity:</span>
+        <div class="chip-row" id="actChips">
+          <button type="button" class="chip-btn" data-act="☕ Coffee &amp; Walk">☕ Coffee &amp; Walk</button>
+          <button type="button" class="chip-btn selected" data-act="🍝 Cozy Dinner">🍝 Cozy Dinner</button>
+          <button type="button" class="chip-btn" data-act="🧺 Meadow Picnic">🧺 Meadow Picnic</button>
+          <button type="button" class="chip-btn" data-act="🎬 Movie &amp; Dessert">🎬 Movie &amp; Dessert</button>
+          <button type="button" class="chip-btn" data-act="🎨 Art &amp; Exploring">🎨 Art &amp; Exploring</button>
+          <button type="button" class="chip-btn" data-act="__custom__">✨ Something else</button>
+        </div>
+        <input type="text" id="customAct" class="px-input full hidden" maxlength="48" placeholder="Type your idea..." />
+
+        <div class="submit-row">
+          <button type="button" class="px-btn action-primary" id="createTicketBtn">♥ Create Our Ticket</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stage 5: Official Date Ticket -->
+    <div class="modal-overlay" id="ticketModal">
+      <div class="ticket-wrap">
+        <div class="ticket-card">
+          <div class="ticket-header">♥ OFFICIAL DATE TICKET ♥</div>
+          <div class="ticket-names">FIONA ♥ ZISHAAN</div>
+          <div class="ticket-grid">
+            <div class="ticket-row">
+              <span class="ticket-k">DATE:</span>
+              <span class="ticket-v" id="tDate">-</span>
+            </div>
+            <div class="ticket-row">
+              <span class="ticket-k">TIME:</span>
+              <span class="ticket-v" id="tTime">-</span>
+            </div>
+            <div class="ticket-row">
+              <span class="ticket-k">PLAN:</span>
+              <span class="ticket-v" id="tAct">-</span>
+            </div>
+          </div>
+          <div class="ticket-footer">COZY MEADOW GARDEN · ADMIT TWO</div>
+        </div>
+
+        <div class="ticket-actions">
+          <button type="button" class="px-btn action-primary" id="copyLinkBtn">🔗 Copy Ticket Link</button>
+          <button type="button" class="px-btn action-secondary" id="saveImgBtn">🖼 Save Ticket Image</button>
+        </div>
+
+        <div class="sub-links">
+          <button type="button" class="link-btn" id="changePlanBtn">Change plan</button>
+          <button type="button" class="link-btn" id="replayBtn">Replay garden</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. Cozy 8-Bit Web Audio Engine
+    // =========================================================================
+    const AudioEngine = (() => {
+      let ctx = null;
+      let masterGain = null;
+      let muted = false;
+      let started = false;
+      let loopTimer = null;
+      let step = 0;
+
+      // Gentle F-major cozy meadow waltz/lullaby (frequencies in Hz)
+      const MELODY = [
+        349.23, 440.00, 523.25, 440.00, 587.33, 523.25,
+        440.00, 392.00, 349.23, 392.00, 440.00, 0,
+        349.23, 440.00, 523.25, 659.25, 587.33, 523.25,
+        440.00, 392.00, 349.23, 0, 349.23, 0
+      ];
+      const BASS = [
+        174.61, 0, 261.63, 174.61, 0, 261.63,
+        196.00, 0, 293.66, 174.61, 0, 261.63,
+        174.61, 0, 261.63, 220.00, 0, 293.66,
+        196.00, 0, 174.61, 0, 174.61, 0
+      ];
+
+      function ensureCtx() {
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          ctx = new AC();
+          masterGain = ctx.createGain();
+          masterGain.gain.value = muted ? 0 : 0.12;
+          masterGain.connect(ctx.destination);
+        }
+        if (ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        return ctx;
+      }
+
+      function playTone(freq, type, duration, vol, delay = 0) {
+        const c = ensureCtx();
+        if (!c || muted || !freq) return;
+        const now = c.currentTime + delay;
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(vol, now + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(g);
+        g.connect(masterGain);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      function startLoop() {
+        if (started) return;
+        started = true;
+        ensureCtx();
+        const tickMs = 310; // ~96 BPM 8th-note feel
+        loopTimer = setInterval(() => {
+          if (muted) return;
+          const idx = step % MELODY.length;
+          if (MELODY[idx]) playTone(MELODY[idx], 'triangle', 0.28, 0.32);
+          if (BASS[idx]) playTone(BASS[idx], 'sine', 0.42, 0.22);
+          step++;
+        }, tickMs);
+      }
+
+      function setMuted(next) {
+        muted = next;
+        if (masterGain && ctx) {
+          masterGain.gain.setTargetAtTime(muted ? 0 : 0.12, ctx.currentTime, 0.04);
+        }
+      }
+
+      return {
+        unlockAndPlay: () => { ensureCtx(); startLoop(); },
+        toggleMute: () => { setMuted(!muted); return muted; },
+        isMuted: () => muted,
+        playWater: () => {
+          playTone(520, 'sine', 0.09, 0.35, 0);
+          playTone(680, 'sine', 0.09, 0.30, 0.06);
+          playTone(820, 'sine', 0.11, 0.25, 0.12);
+        },
+        playBloomPlink: (pitch = 0) => {
+          const notes = [523.25, 587.33, 659.25, 783.99, 880.00];
+          playTone(notes[pitch % notes.length], 'triangle', 0.14, 0.18);
+        },
+        playYesFanfare: () => {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+            playTone(f, 'triangle', 0.22, 0.4, i * 0.08);
+          });
+        },
+        playTicketChime: () => {
+          [659.25, 783.99, 987.77, 1318.5].forEach((f, i) => {
+            playTone(f, 'sine', 0.26, 0.38, i * 0.09);
+          });
+        }
+      };
+    })();
+
+    // =========================================================================
+    // 2. Dense Rose Bush Geometry & Pixel Message Rasterizer
+    // =========================================================================
+    const W = 420;
+    const H = 256;
+
+    const BUSH_LOBES = [
+      { cx: 210, cy: 126, rx: 104, ry: 76 }, // Center crown
+      { cx: 124, cy: 138, rx: 88,  ry: 70 }, // Mid-left
+      { cx: 296, cy: 138, rx: 88,  ry: 70 }, // Mid-right
+      { cx: 68,  cy: 166, rx: 52,  ry: 48 }, // Outer-left lower
+      { cx: 352, cy: 166, rx: 52,  ry: 48 }, // Outer-right lower
+      { cx: 148, cy: 174, rx: 92,  ry: 44 }, // Lower-left base
+      { cx: 272, cy: 174, rx: 92,  ry: 44 }  // Lower-right base
+    ];
+
+    function isInsideBush(x, y, margin = 0) {
+      if (y > 216 - margin) return false;
+      for (let i = 0; i < BUSH_LOBES.length; i++) {
+        const l = BUSH_LOBES[i];
+        const rx = l.rx - margin;
+        const ry = l.ry - margin;
+        if (rx <= 0 || ry <= 0) continue;
+        const dx = (x - l.cx) / rx;
+        const dy = (y - l.cy) / ry;
+        if (dx * dx + dy * dy <= 1) return true;
+      }
+      return false;
+    }
+
+    const FONT = {
+      'W': ['10001','10001','10101','11011','10001'],
+      'M': ['10001','11011','10101','10001','10001'],
+      'N': ['1001','1101','1011','1001','1001'],
+      'G': ['0111','1000','1011','1001','0111'],
+      'D': ['1110','1001','1001','1001','1110'],
+      'O': ['0110','1001','1001','1001','0110'],
+      'A': ['0110','1001','1111','1001','1001'],
+      'U': ['1001','1001','1001','1001','0110'],
+      'H': ['1001','1001','1111','1001','1001'],
+      'I': ['111','010','010','010','111'],
+      'L': ['100','100','100','100','111'],
+      'Y': ['101','101','010','010','010'],
+      'T': ['111','010','010','010','010'],
+      'E': ['111','100','110','100','111'],
+      '?': ['111','001','010','000','010'],
+      ' ': ['00','00','00','00','00']
+    };
+
+    const MESSAGE_LINES = [
+      { text: 'WILL YOU', y: 78 },
+      { text: 'GO ON A DATE', y: 118 },
+      { text: 'WITH ME?', y: 158 }
+    ];
+    const CELL_PITCH = 6;
+
+    function buildPinkRoses() {
+      const roses = [];
+      let orderIdx = 0;
+      MESSAGE_LINES.forEach((lineObj, lineIdx) => {
+        let totalCols = 0;
+        for (const ch of lineObj.text) {
+          totalCols += (FONT[ch] ? FONT[ch][0].length : 2) + 1;
+        }
+        totalCols -= 1;
+        const startX = Math.round((W - totalCols * CELL_PITCH) / 2) + 3;
+        let colCursor = 0;
+        for (const ch of lineObj.text) {
+          const glyph = FONT[ch];
+          if (!glyph) continue;
+          const gw = glyph[0].length;
+          for (let r = 0; r < 5; r++) {
+            for (let c = 0; c < gw; c++) {
+              if (glyph[r][c] === '1') {
+                const rx = startX + (colCursor + c) * CELL_PITCH;
+                const ry = lineObj.y + r * CELL_PITCH;
+                roses.push({
+                  x: rx,
+                  y: ry,
+                  threshold: 0.58 + (lineIdx * 0.11) + ((colCursor + c) / Math.max(1, totalCols)) * 0.14,
+                  variant: (orderIdx++) % 2
+                });
+              }
+            }
+          }
+          colCursor += gw + 1;
+        }
+      });
+      return roses;
+    }
+
+    const pinkRoses = buildPinkRoses();
+
+    function hash2d(x, y) {
+      let n = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
+      return n - Math.floor(n);
+    }
+
+    // Precompute dense bush leaf puffs
+    const leafPuffs = [];
+    for (let y = 48; y <= 217; y += 5) {
+      for (let x = 14; x <= 406; x += 5) {
+        if (isInsideBush(x, y, 0)) {
+          const h = hash2d(x, y);
+          const jx = Math.round((h - 0.5) * 3);
+          const jy = Math.round((hash2d(y, x) - 0.5) * 3);
+          const shade = h < 0.25 ? '#14532d' : h < 0.65 ? '#166534' : h < 0.9 ? '#15803d' : '#22c55e';
+          leafPuffs.push({ x: x + jx, y: y + jy, s: h > 0.7 ? 7 : 6, c: shade });
+        }
+      }
+    }
+
+    // Precompute dense red roses across the bush interior
+    const redRoses = [];
+    let rowIdx = 0;
+    for (let y = 55; y <= 210; y += 5) {
+      const offset = (rowIdx % 2) * 2.75;
+      rowIdx++;
+      for (let x = 22 + offset; x <= 398; x += 5.5) {
+        if (!isInsideBush(x, y, 5)) continue;
+        const h1 = hash2d(x, y);
+        const h2 = hash2d(y * 1.3, x * 0.7);
+        const rx = Math.round(x + (h1 - 0.5) * 2);
+        const ry = Math.round(y + (h2 - 0.5) * 2);
+
+        // Skip only exact overlap with pink letter rose centers so pink letters stay crisp
+        let overlapsPink = false;
+        for (let i = 0; i < pinkRoses.length; i++) {
+          const pr = pinkRoses[i];
+          if (Math.abs(rx - pr.x) <= 3 && Math.abs(ry - pr.y) <= 3) {
+            overlapsPink = true;
+            break;
+          }
+        }
+        if (overlapsPink) continue;
+
+        const distCenter = Math.hypot(rx - 210, ry - 155) / 190;
+        const threshold = 0.28 + Math.min(0.42, distCenter * 0.34) + h1 * 0.14;
+        redRoses.push({
+          x: rx,
+          y: ry,
+          threshold,
+          variant: Math.floor(h2 * 3)
+        });
+      }
+    }
+
+    // =========================================================================
+    // 3. Ticket Encoding / Decoding (#ticket=...)
+    // =========================================================================
+    function encodeTicket(data) {
+      const json = JSON.stringify({ d: data.dateLabel, t: data.time, a: data.activity });
+      const bytes = new TextEncoder().encode(json);
+      let bin = '';
+      bytes.forEach(b => { bin += String.fromCharCode(b); });
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function decodeTicket(hashStr) {
+      if (!hashStr || !hashStr.startsWith('#ticket=')) return null;
+      try {
+        let b64 = hashStr.slice(8).replace(/-/g, '+').replace(/_/g, '/');
+        while (b64.length % 4) b64 += '=';
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const obj = JSON.parse(new TextDecoder().decode(bytes));
+        if (obj && typeof obj.d === 'string' && typeof obj.t === 'string' && typeof obj.a === 'string') {
+          return { dateLabel: obj.d, time: obj.t, activity: obj.a };
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    // =========================================================================
+    // 4. Canvas Scene & Animation State
+    // =========================================================================
+    const canvas = document.getElementById('meadow');
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+
+    const state = {
+      stage: 'water', // 'water' | 'grow' | 'ask' | 'pick' | 'ticket'
+      tick: 0,
+      waterCount: 0,
+      maxWater: 4,
+      canX: 210,
+      canTilt: 0,
+      drops: [],
+      growProgress: 0,
+      sparkles: [],
+      hearts: [],
+      butterflies: [
+        { x: 115, y: 58, vx: 0.35, phase: 0, c1: '#fde047', c2: '#f59e0b' },
+        { x: 305, y: 66, vx: -0.3, phase: 2.1, c1: '#f472b6', c2: '#ec4899' }
+      ],
+      selectedDate: '',
+      selectedTime: 'Evening',
+      selectedActivity: '🍝 Cozy Dinner',
+      customActivityText: '',
+      noPos: null,
+      lastPlinkThreshold: 0
+    };
+
+    function px(x, y, w, h, c) {
+      ctx.fillStyle = c;
+      ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+    }
+
+    function drawRose7x7(cx, cy, isPink, scale, variant) {
+      if (scale <= 0.05) return;
+      const x = cx - 3;
+      const y = cy - 3;
+      if (scale < 0.45) {
+        px(cx - 1, cy - 1, 3, 3, '#15803d');
+        px(cx, cy - 2, 2, 2, isPink ? '#f472b6' : '#dc2626');
+        return;
+      }
+      if (isPink) {
+        // Crisp 7x7 bright pink pixel rose with dark leaf corners
+        px(x, y, 1, 1, '#14532d');
+        px(x + 6, y, 1, 1, '#14532d');
+        px(x, y + 6, 1, 1, '#14532d');
+        px(x + 6, y + 6, 1, 1, '#14532d');
+        px(x + 1, y, 5, 7, '#be185d');
+        px(x, y + 1, 7, 5, '#be185d');
+        px(x + 1, y + 1, 5, 5, '#f472b6');
+        px(x + 2, y + 1, 3, 3, '#fbcfe8');
+        px(x + 2, y + 2, 2, 2, '#fff5f7');
+        if (variant === 1) px(x + 4, y + 4, 1, 1, '#fbcfe8');
+      } else {
+        // Dense red pixel rose with 3 subtle shade variants
+        const cDark = variant === 0 ? '#7f1d1d' : variant === 1 ? '#881337' : '#6b0f1a';
+        const cMid = variant === 0 ? '#b91c1c' : variant === 1 ? '#be123c' : '#9f1239';
+        const cHi = variant === 0 ? '#ef4444' : variant === 1 ? '#e11d48' : '#dc2626';
+        px(x + 1, y, 5, 7, cDark);
+        px(x, y + 1, 7, 5, cDark);
+        px(x + 1, y + 1, 5, 5, cMid);
+        px(x + 2, y + 1, 3, 2, cHi);
+        px(x + 2, y + 3, 2, 2, cDark);
+        px(x + 3, y + 2, 1, 1, '#fca5a5');
+      }
+    }
+
+    function drawMeadowBackground(sunFactor) {
+      // Banded pixel sky
+      px(0, 0, W, 56, '#6ec6f5');
+      px(0, 56, W, 50, '#93dbfa');
+      px(0, 106, W, 52, '#c5ecfd');
+
+      // Rising golden pixel sun + warm beams
+      if (sunFactor > 0) {
+        const sy = 96 - sunFactor * 74;
+        const sx = 342;
+        px(sx - 6, sy - 6, 36, 36, 'rgba(254, 240, 138, 0.45)');
+        px(sx - 2, sy - 2, 28, 28, '#fef08a');
+        px(sx, sy, 24, 24, '#fde047');
+
+        ctx.fillStyle = `rgba(254, 249, 195, ${0.14 * sunFactor})`;
+        ctx.beginPath();
+        ctx.moveTo(sx + 8, sy + 12);
+        ctx.lineTo(40, 224);
+        ctx.lineTo(280, 224);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Drifting fluffy pixel clouds
+      const c1 = ((state.tick * 0.18) % (W + 70)) - 50;
+      const c2 = (((state.tick * 0.12) + 190) % (W + 70)) - 50;
+      const c3 = (((state.tick * 0.15) + 330) % (W + 70)) - 50;
+      [[c1, 24, 34], [c2, 42, 40], [c3, 18, 28]].forEach(([cx, cy, cw]) => {
+        px(cx, cy, cw, 9, '#ffffff');
+        px(cx + 6, cy - 5, cw - 12, 6, '#ffffff');
+        px(cx + 2, cy + 7, cw - 4, 2, '#e0f2fe');
+      });
+
+      // Distant rolling meadow hills
+      for (let hx = 0; hx < W; hx += 4) {
+        const h1 = Math.round(Math.sin(hx * 0.025) * 10 + 136);
+        px(hx, h1, 4, 185 - h1, '#65c466');
+        const h2 = Math.round(Math.cos(hx * 0.032 + 1.4) * 8 + 146);
+        px(hx, h2, 4, 185 - h2, '#4db353');
+      }
+
+      // Wooden picket fence across y = 148..182
+      px(0, 158, W, 5, '#c67d3b');
+      px(0, 171, W, 5, '#9a5b25');
+      for (let fx = 6; fx < W; fx += 20) {
+        px(fx, 150, 8, 32, '#9a5b25');
+        px(fx + 2, 146, 4, 4, '#c67d3b');
+        px(fx + 1, 150, 2, 32, '#c67d3b');
+      }
+
+      // Foreground meadow grass
+      px(0, 180, W, 76, '#4ade80');
+      px(0, 180, W, 4, '#22c55e');
+      for (let gx = 10; gx < W; gx += 26) {
+        const gy = 226 + ((gx * 7) % 22);
+        px(gx, gy, 4, 2, '#16a34a');
+        px(gx + 2, gy - 2, 2, 2, '#22c55e');
+      }
+
+      // Tiny meadow daisies
+      [[22, 232], [386, 228], [398, 240], [34, 244]].forEach(([dx, dy]) => {
+        px(dx, dy, 4, 4, '#ffffff');
+        px(dx + 1, dy + 1, 2, 2, '#facc15');
+      });
+
+      // Cute wooden signpost on the left ("FIONA")
+      px(16, 174, 4, 24, '#6d3c14');
+      px(5, 160, 30, 16, '#6d3c14');
+      px(7, 162, 26, 12, '#c67d3b');
+      ctx.fillStyle = '#3b1d0a';
+      ctx.font = 'bold 6px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('FIONA', 20, 170);
+
+      // Garden soil bed (darkens as watered)
+      const wet = Math.min(1, state.waterCount / state.maxWater);
+      const soilOuter = wet > 0.5 ? '#3b1a06' : '#5c280b';
+      const soilInner = wet > 0.5 ? '#52260a' : '#78350f';
+      px(44, 196, 332, 28, soilOuter);
+      px(48, 199, 324, 22, soilInner);
+      for (let sx = 58; sx < 362; sx += 22) {
+        px(sx, 206, 8, 3, soilOuter);
+        px(sx + 9, 214, 7, 2, soilOuter);
+      }
+    }
+
+    function drawWateringCan(x, y, tilt) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(tilt);
+      px(-14, -8, 22, 16, '#38bdf8');
+      px(-12, -6, 18, 4, '#7dd3fc');
+      px(8, -6, 7, 12, '#0284c7');
+      px(10, -4, 3, 8, '#7dd3fc');
+      px(-23, -4, 10, 4, '#0284c7');
+      px(-27, -6, 5, 8, '#0369a1');
+      ctx.restore();
+    }
+
+    function drawSprouts(count) {
+      const spots = [76, 114, 152, 190, 228, 266, 304, 342];
+      spots.forEach((sx, i) => {
+        const sy = 212 + (i % 2) * 4;
+        px(sx, sy, 4, 3, '#451a03');
+        if (count > 0) {
+          const h = Math.min(10, count * 2.5);
+          px(sx + 1, sy - h, 2, h, '#22c55e');
+          px(sx - 2, sy - h, 3, 2, '#86efac');
+          if (count >= 2) px(sx + 3, sy - h + 2, 3, 2, '#16a34a');
+        }
+      });
+    }
+
+    function drawRoseBush(progress) {
+      if (progress <= 0.02) return;
+      // Phase A (0..0.38): bush foliage grows up from soil (y=216) to full height (y=48)
+      const bushGrow = Math.min(1, progress / 0.38);
+      const minVisibleY = 216 - bushGrow * 170;
+
+      for (let i = 0; i < leafPuffs.length; i++) {
+        const lf = leafPuffs[i];
+        if (lf.y >= minVisibleY) {
+          px(lf.x - 2, lf.y - 2, lf.s, lf.s, lf.c);
+        }
+      }
+
+      // Phase B (0.28..0.78): dense red roses bloom across the bush
+      for (let i = 0; i < redRoses.length; i++) {
+        const rr = redRoses[i];
+        if (rr.y < minVisibleY + 4) continue;
+        const local = (progress - rr.threshold) / 0.14;
+        if (local > 0) {
+          drawRose7x7(rr.x, rr.y, false, Math.min(1, local), rr.variant);
+        }
+      }
+
+      // Phase C (0.58..1.00): pink roses bloom inside the bush to spell the message
+      for (let i = 0; i < pinkRoses.length; i++) {
+        const pr = pinkRoses[i];
+        const local = (progress - pr.threshold) / 0.12;
+        if (local > 0) {
+          drawRose7x7(pr.x, pr.y, true, Math.min(1, local), pr.variant);
+        }
+      }
+    }
+
+    function drawButterflies() {
+      if (state.growProgress < 0.92) return;
+      const flap = Math.floor(state.tick / 8) % 2;
+      state.butterflies.forEach(b => {
+        b.x += b.vx;
+        if (b.x < 55 || b.x > 365) b.vx *= -1;
+        const by = b.y + Math.sin(state.tick * 0.08 + b.phase) * 5;
+        px(b.x, by, 2, 3, '#3b1d0a');
+        if (flap === 0) {
+          px(b.x - 3, by - 1, 3, 3, b.c1);
+          px(b.x + 2, by - 1, 3, 3, b.c1);
+        } else {
+          px(b.x - 2, by, 2, 2, b.c2);
+          px(b.x + 2, by, 2, 2, b.c2);
+        }
+      });
+    }
+
+    function drawParticles() {
+      state.drops.forEach(d => {
+        px(d.x, d.y, 2, 4, '#38bdf8');
+        px(d.x, d.y, 1, 1, '#e0f2fe');
+      });
+      state.sparkles.forEach(s => {
+        px(s.x, s.y, 2, 2, '#fef08a');
+      });
+      state.hearts.forEach(ht => {
+        const x = Math.round(ht.x);
+        const y = Math.round(ht.y);
+        px(x + 1, y, 2, 2, '#ec4899');
+        px(x + 4, y, 2, 2, '#ec4899');
+        px(x, y + 1, 7, 2, '#ec4899');
+        px(x + 1, y + 3, 5, 1, '#f472b6');
+        px(x + 2, y + 4, 3, 1, '#f472b6');
+        px(x + 3, y + 5, 1, 1, '#be185d');
+      });
+    }
+
+    function render() {
+      const sunFactor = state.stage === 'water'
+        ? 0
+        : state.stage === 'grow'
+          ? Math.min(1, state.growProgress * 2.4)
+          : 1;
+
+      drawMeadowBackground(sunFactor);
+      if (state.stage === 'water') {
+        drawSprouts(state.waterCount);
+        const bob = Math.sin(state.tick * 0.09) * 2;
+        drawWateringCan(state.canX, 152 + bob, state.canTilt);
+      } else {
+        drawRoseBush(state.growProgress);
+        drawButterflies();
+      }
+      drawParticles();
+    }
+
+    // =========================================================================
+    // 5. Stage Transitions & UI Wiring
+    // =========================================================================
+    const bannerEl = document.getElementById('banner');
+    const bannerTextEl = document.getElementById('bannerText');
+    const waterMeterEl = document.getElementById('waterMeter');
+    const askOverlay = document.getElementById('askOverlay');
+    const pickModal = document.getElementById('pickModal');
+    const ticketModal = document.getElementById('ticketModal');
+    const yesBtn = document.getElementById('yesBtn');
+    const noBtn = document.getElementById('noBtn');
+
+    function updateStageUI() {
+      const pips = waterMeterEl.querySelectorAll('.water-pip');
+      pips.forEach((p, i) => p.classList.toggle('filled', i < state.waterCount));
+
+      waterMeterEl.classList.toggle('hidden', state.stage !== 'water');
+      bannerEl.classList.toggle('hidden-soft', state.stage === 'ask' || state.stage === 'pick' || state.stage === 'ticket');
+
+      if (state.stage === 'water') {
+        bannerTextEl.textContent = state.waterCount === 0
+          ? 'Hey Fiona! Click the garden to water it ♥'
+          : `Watering... (${state.waterCount}/${state.maxWater})`;
+      } else if (state.stage === 'grow') {
+        bannerTextEl.textContent = 'Here comes the sunshine...';
+      }
+
+      askOverlay.classList.toggle('active', state.stage === 'ask');
+      pickModal.classList.toggle('active', state.stage === 'pick');
+      ticketModal.classList.toggle('active', state.stage === 'ticket');
+    }
+
+    function setStage(next) {
+      state.stage = next;
+      if (next === 'water') {
+        state.waterCount = 0;
+        state.growProgress = 0;
+        state.drops = [];
+        state.hearts = [];
+        state.noPos = null;
+        noBtn.style.left = '';
+        noBtn.style.top = '';
+      } else if (next === 'grow') {
+        state.growProgress = 0;
+        state.lastPlinkThreshold = 0.55;
+      } else if (next === 'ask' || next === 'pick' || next === 'ticket') {
+        state.growProgress = 1;
+      }
+      updateStageUI();
+    }
+
+    // Watering interaction
+    canvas.addEventListener('mousemove', (e) => {
+      if (state.stage !== 'water') return;
+      const rect = canvas.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * W;
+      state.canX = Math.max(60, Math.min(360, x));
+    });
+
+    canvas.addEventListener('click', (e) => {
+      AudioEngine.unlockAndPlay();
+      if (state.stage !== 'water' || state.waterCount >= state.maxWater) return;
+      const rect = canvas.getBoundingClientRect();
+      state.canX = Math.max(60, Math.min(360, ((e.clientX - rect.left) / rect.width) * W));
+      state.waterCount++;
+      state.canTilt = -0.35;
+      AudioEngine.playWater();
+
+      for (let i = 0; i < 16; i++) {
+        state.drops.push({
+          x: state.canX - 24 + (Math.random() - 0.5) * 14,
+          y: 158 + Math.random() * 10,
+          vy: 1.6 + Math.random() * 1.4
+        });
+      }
+      updateStageUI();
+
+      if (state.waterCount >= state.maxWater) {
+        setTimeout(() => {
+          if (state.stage === 'water') setStage('grow');
+        }, 700);
+      }
+    });
+
+    // Music toggle
+    const musicBtn = document.getElementById('musicBtn');
+    musicBtn.addEventListener('click', () => {
+      AudioEngine.unlockAndPlay();
+      const m = AudioEngine.toggleMute();
+      musicBtn.textContent = m ? '♪ Music: OFF' : '♪ Music: ON';
+    });
+
+    // Stage 3: Yes & Runaway No
+    yesBtn.addEventListener('click', () => {
+      AudioEngine.unlockAndPlay();
+      AudioEngine.playYesFanfare();
+      for (let i = 0; i < 20; i++) {
+        state.hearts.push({
+          x: 90 + Math.random() * 240,
+          y: 220 + Math.random() * 25,
+          vy: -(0.7 + Math.random() * 0.9),
+          vx: (Math.random() - 0.5) * 0.5
+        });
+      }
+      setStage('pick');
+    });
+
+    function moveNoButton(e) {
+      e.preventDefault();
+      const frameRect = document.getElementById('frame').getBoundingClientRect();
+      const yesRect = yesBtn.getBoundingClientRect();
+      const noRect = noBtn.getBoundingClientRect();
+      const curX = state.noPos ? state.noPos.x : 0;
+      const curY = state.noPos ? state.noPos.y : 0;
+
+      const maxDx = Math.max(80, frameRect.width * 0.32);
+      const maxDy = Math.max(70, frameRect.height * 0.52);
+
+      let dx = 0, dy = 0, tries = 0;
+      while (tries < 25) {
+        tries++;
+        dx = (Math.random() * 2 - 1) * maxDx;
+        dy = -Math.random() * maxDy;
+        const dist = Math.hypot(dx - curX, dy - curY);
+        if (dist < 60) continue;
+
+        const nextLeft = noRect.left - curX + dx;
+        const nextTop = noRect.top - curY + dy;
+        const overlapsYes = !(
+          nextLeft + noRect.width < yesRect.left - 8 ||
+          nextLeft > yesRect.right + 8 ||
+          nextTop + noRect.height < yesRect.top - 8 ||
+          nextTop > yesRect.bottom + 8
+        );
+        const insideFrame = (
+          nextLeft >= frameRect.left + 8 &&
+          nextLeft + noRect.width <= frameRect.right - 8 &&
+          nextTop >= frameRect.top + 8 &&
+          nextTop + noRect.height <= frameRect.bottom - 8
+        );
+        if (!overlapsYes && insideFrame) break;
+      }
+
+      state.noPos = { x: dx, y: dy };
+      noBtn.style.left = `${Math.round(dx)}px`;
+      noBtn.style.top = `${Math.round(dy)}px`;
+    }
+
+    noBtn.addEventListener('click', moveNoButton);
+    noBtn.addEventListener('touchstart', moveNoButton, { passive: false });
+
+    // =========================================================================
+    // 6. Date & Activity Picker + Official Ticket
+    // =========================================================================
+    function getUpcomingWeekendDates() {
+      const targets = [5, 6, 0]; // Fri, Sat, Sun
+      const now = new Date();
+      return targets.map(dow => {
+        const d = new Date(now);
+        let diff = (dow - d.getDay() + 7) % 7;
+        if (diff === 0) diff = 7;
+        d.setDate(d.getDate() + diff);
+        const label = d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+        const iso = d.toISOString().slice(0, 10);
+        return { label, iso };
+      });
+    }
+
+    const weekendDays = getUpcomingWeekendDates();
+    const dayBtns = document.querySelectorAll('#dayChips .chip-btn');
+    const customDateInput = document.getElementById('customDate');
+    dayBtns.forEach((btn, i) => {
+      btn.textContent = weekendDays[i].label;
+      btn.addEventListener('click', () => {
+        dayBtns.forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        state.selectedDate = weekendDays[i].label;
+        customDateInput.value = '';
+      });
+    });
+    // Default to upcoming Saturday
+    dayBtns[1].classList.add('selected');
+    state.selectedDate = weekendDays[1].label;
+
+    customDateInput.addEventListener('change', () => {
+      if (!customDateInput.value) return;
+      dayBtns.forEach(b => b.classList.remove('selected'));
+      const dt = new Date(customDateInput.value + 'T12:00:00');
+      state.selectedDate = dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+    });
+
+    const timeBtns = document.querySelectorAll('#timeChips .chip-btn');
+    timeBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        timeBtns.forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        state.selectedTime = btn.dataset.time;
+      });
+    });
+
+    const actBtns = document.querySelectorAll('#actChips .chip-btn');
+    const customActInput = document.getElementById('customAct');
+    actBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        actBtns.forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        const val = btn.dataset.act;
+        if (val === '__custom__') {
+          customActInput.classList.remove('hidden');
+          customActInput.focus();
+          state.selectedActivity = customActInput.value.trim() || '✨ Surprise Date';
+        } else {
+          customActInput.classList.add('hidden');
+          state.selectedActivity = val;
+        }
+      });
+    });
+
+    customActInput.addEventListener('input', () => {
+      state.selectedActivity = customActInput.value.trim() || '✨ Surprise Date';
+    });
+
+    function showTicket(ticket) {
+      document.getElementById('tDate').textContent = ticket.dateLabel;
+      document.getElementById('tTime').textContent = ticket.time;
+      document.getElementById('tAct').textContent = ticket.activity;
+      setStage('ticket');
+    }
+
+    document.getElementById('createTicketBtn').addEventListener('click', () => {
+      AudioEngine.unlockAndPlay();
+      AudioEngine.playTicketChime();
+      const ticket = {
+        dateLabel: state.selectedDate || weekendDays[1].label,
+        time: state.selectedTime,
+        activity: state.selectedActivity
+      };
+      const encoded = encodeTicket(ticket);
+      window.location.hash = 'ticket=' + encoded;
+      try { localStorage.setItem('fiona_zishaan_ticket', JSON.stringify(ticket)); } catch (_) {}
+      showTicket(ticket);
+    });
+
+    document.getElementById('copyLinkBtn').addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
+      const d = document.getElementById('tDate').textContent;
+      const t = document.getElementById('tTime').textContent;
+      const a = document.getElementById('tAct').textContent;
+      const msg = `Fiona ♥ Zishaan Date Ticket!\n📅 ${d} (${t})\n✨ ${a}\n${window.location.href}`;
+      try {
+        await navigator.clipboard.writeText(msg);
+        btn.textContent = 'Copied! ♥';
+      } catch (_) {
+        btn.textContent = 'Copy URL from bar!';
+      }
+      setTimeout(() => { btn.textContent = '🔗 Copy Ticket Link'; }, 2200);
+    });
+
+    document.getElementById('saveImgBtn').addEventListener('click', () => {
+      const off = document.createElement('canvas');
+      off.width = 640;
+      off.height = 360;
+      const c = off.getContext('2d');
+      c.fillStyle = '#65c466';
+      c.fillRect(0, 0, 640, 360);
+      c.fillStyle = '#4a2810';
+      c.fillRect(28, 28, 584, 304);
+      c.fillStyle = '#fbcfe8';
+      c.fillRect(36, 36, 568, 288);
+      c.fillStyle = '#fffdf5';
+      c.fillRect(46, 46, 548, 268);
+
+      c.fillStyle = '#9d174d';
+      c.font = 'bold 22px monospace';
+      c.textAlign = 'center';
+      c.fillText('OFFICIAL DATE TICKET', 320, 92);
+
+      c.fillStyle = '#3b1d0a';
+      c.font = 'bold 26px monospace';
+      c.fillText('FIONA ♥ ZISHAAN', 320, 134);
+
+      c.fillStyle = '#fef3c7';
+      c.fillRect(74, 158, 492, 108);
+      c.strokeStyle = '#4a2810';
+      c.lineWidth = 3;
+      c.strokeRect(74, 158, 492, 108);
+
+      c.fillStyle = '#3b1d0a';
+      c.font = 'bold 17px monospace';
+      c.textAlign = 'left';
+      c.fillText('DATE: ' + document.getElementById('tDate').textContent, 96, 192);
+      c.fillText('TIME: ' + document.getElementById('tTime').textContent, 96, 222);
+      c.fillText('PLAN: ' + document.getElementById('tAct').textContent, 96, 252);
+
+      c.fillStyle = '#7c471e';
+      c.font = 'bold 13px monospace';
+      c.textAlign = 'center';
+      c.fillText('COZY MEADOW GARDEN · ADMIT TWO', 320, 298);
+
+      const a = document.createElement('a');
+      a.download = 'fiona-zishaan-date-ticket.png';
+      a.href = off.toDataURL('image/png');
+      a.click();
+    });
+
+    document.getElementById('changePlanBtn').addEventListener('click', () => setStage('pick'));
+    document.getElementById('replayBtn').addEventListener('click', () => {
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+      setStage('water');
+    });
+
+    // =========================================================================
+    // 7. Main Animation Loop & Initial Load
+    // =========================================================================
+    function loop() {
+      state.tick++;
+      state.canTilt *= 0.88;
+
+      if (state.drops.length) {
+        state.drops.forEach(d => { d.y += d.vy; });
+        state.drops = state.drops.filter(d => d.y < 214);
+      }
+
+      if (state.hearts.length) {
+        state.hearts.forEach(h => {
+          h.x += h.vx;
+          h.y += h.vy;
+        });
+        state.hearts = state.hearts.filter(h => h.y > -10);
+      }
+
+      if (state.stage === 'grow') {
+        state.growProgress = Math.min(1, state.growProgress + 0.0022); // ~7.5 seconds at 60fps
+        if (state.growProgress > state.lastPlinkThreshold && state.growProgress < 0.98) {
+          state.lastPlinkThreshold += 0.065;
+          AudioEngine.playBloomPlink(Math.floor(state.growProgress * 12));
+          state.sparkles.push({
+            x: 80 + Math.random() * 260,
+            y: 70 + Math.random() * 110,
+            ttl: 20
+          });
+        }
+        if (state.growProgress >= 1) {
+          setStage('ask');
+        }
+      }
+
+      if (state.sparkles.length) {
+        state.sparkles.forEach(s => { s.ttl--; s.y -= 0.25; });
+        state.sparkles = state.sparkles.filter(s => s.ttl > 0);
+      }
+
+      render();
+      requestAnimationFrame(loop);
+    }
+
+    // On page load: check #ticket=... hash so Zishaan can open Fiona's link and see the ticket
+    const existingTicket = decodeTicket(window.location.hash);
+    if (existingTicket) {
+      showTicket(existingTicket);
+    } else {
+      updateStageUI();
+    }
+    loop();
+  </script>
+</body>
+</html>
