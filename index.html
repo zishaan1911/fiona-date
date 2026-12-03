@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Fiona's Meadow Garden ♥</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -29,21 +29,109 @@
 
     body {
       margin: 0;
-      min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 12px;
-      background: linear-gradient(180deg, #7dd3fc 0%, #bae6fd 35%, #65c466 36%, #3f9c46 100%);
+      padding: 16px;
+      background: linear-gradient(180deg, #6ec6f5 0%, #6ec6f5 42%, #4ade80 58%, #4ade80 100%);
       font-family: var(--px-font);
       color: var(--ink);
+      overflow-x: hidden;
     }
 
+    .stage-shell {
+      width: 100%;
+      max-width: 920px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Top HUD in normal flow above the canvas */
+    .top-hud {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 44px;
+    }
+
+    .banner {
+      flex: 1;
+      min-width: 0;
+      background: var(--cream);
+      border: 3px solid var(--wood-dark);
+      box-shadow: inset 0 0 0 2px var(--cream-dark), 3px 3px 0 rgba(0,0,0,0.2);
+      padding: 9px 12px;
+      font-size: clamp(9px, 1.5vw, 12px);
+      line-height: 1.5;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      transition: opacity 0.45s ease;
+    }
+
+    .banner.hidden-soft {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .water-meter {
+      display: inline-flex;
+      gap: 4px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .water-pip {
+      width: 11px;
+      height: 11px;
+      border: 2px solid var(--wood-dark);
+      background: #e5e7eb;
+    }
+
+    .water-pip.filled {
+      background: #38bdf8;
+    }
+
+    .px-btn {
+      font-family: var(--px-font);
+      border: 3px solid var(--wood-dark);
+      padding: 10px 14px;
+      font-size: clamp(10px, 1.5vw, 12px);
+      line-height: 1.3;
+      cursor: pointer;
+      box-shadow: inset -2px -2px 0 rgba(0,0,0,0.2), inset 2px 2px 0 rgba(255,255,255,0.45), 3px 3px 0 rgba(0,0,0,0.22);
+      transition: transform 0.08s ease, background-color 0.12s ease;
+    }
+
+    .px-btn:active {
+      transform: translate(1px, 1px);
+    }
+
+    .music-btn {
+      background: var(--cream);
+      color: var(--ink);
+      white-space: nowrap;
+      flex-shrink: 0;
+      min-height: 40px;
+    }
+
+    .music-label-short {
+      display: none;
+    }
+
+    /* Meadow Frame */
     .meadow-frame {
       position: relative;
       width: 100%;
-      max-width: 960px;
       border: 6px solid var(--wood-dark);
       background: #6ec6f5;
       box-shadow:
@@ -60,111 +148,33 @@
       image-rendering: pixelated;
       image-rendering: crisp-edges;
       cursor: pointer;
+      touch-action: manipulation;
     }
 
-    .top-hud {
-      position: absolute;
-      top: 10px;
-      left: 12px;
-      right: 12px;
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 8px;
-      pointer-events: none;
-      z-index: 10;
-    }
-
-    .banner {
-      pointer-events: auto;
-      background: var(--cream);
-      border: 3px solid var(--wood-dark);
-      box-shadow: inset 0 0 0 2px var(--cream-dark), 3px 3px 0 rgba(0,0,0,0.22);
-      padding: 8px 12px;
-      font-size: clamp(9px, 1.5vw, 12px);
-      line-height: 1.5;
-      color: var(--ink);
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      transition: opacity 0.5s ease;
-    }
-
-    .banner.hidden-soft {
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .water-meter {
-      display: inline-flex;
-      gap: 3px;
-      align-items: center;
-    }
-
-    .water-pip {
-      width: 10px;
-      height: 10px;
-      border: 2px solid var(--wood-dark);
-      background: #e5e7eb;
-    }
-
-    .water-pip.filled {
-      background: #38bdf8;
-    }
-
-    .px-btn {
-      font-family: var(--px-font);
-      border: 3px solid var(--wood-dark);
-      padding: 8px 12px;
-      font-size: clamp(9px, 1.4vw, 11px);
-      line-height: 1.2;
-      cursor: pointer;
-      box-shadow: inset -2px -2px 0 rgba(0,0,0,0.2), inset 2px 2px 0 rgba(255,255,255,0.45), 3px 3px 0 rgba(0,0,0,0.22);
-      transition: transform 0.08s ease, background-color 0.12s ease;
-    }
-
-    .px-btn:active {
-      transform: translate(1px, 1px);
-    }
-
-    .music-btn {
-      pointer-events: auto;
-      background: var(--cream);
-      color: var(--ink);
-      white-space: nowrap;
-      margin-left: auto;
-    }
-
-    .ask-overlay {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      z-index: 15;
-      display: none;
-    }
-
-    .ask-overlay.active {
-      display: block;
-    }
-
-    .ask-bar {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 3.5%;
+    /* Ask Tray below canvas */
+    .ask-tray {
+      width: 100%;
+      min-height: 54px;
       display: flex;
       justify-content: center;
       align-items: center;
-      gap: 20px;
+      gap: 18px;
+      opacity: 0;
       pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+
+    .ask-tray.active {
+      opacity: 1;
+      pointer-events: auto;
     }
 
     .yes-btn {
-      pointer-events: auto;
       background: var(--rose-pink);
       color: #ffffff;
       border-color: var(--rose-pink-dark);
-      padding: 10px 20px;
+      min-height: 44px;
+      padding: 12px 22px;
       font-size: clamp(11px, 1.8vw, 14px);
     }
 
@@ -173,25 +183,26 @@
     }
 
     .no-btn {
-      pointer-events: auto;
       background: #f3f4f6;
       color: #374151;
       border-color: #374151;
-      padding: 10px 18px;
+      min-height: 44px;
+      padding: 12px 22px;
       font-size: clamp(11px, 1.8vw, 14px);
-      position: relative;
-      transition: left 0.12s ease, top 0.12s ease;
+      transition: left 0.14s ease, top 0.14s ease;
     }
 
+    /* Full-Viewport Fixed Modals */
     .modal-overlay {
-      position: absolute;
+      position: fixed;
       inset: 0;
-      background: rgba(20, 40, 18, 0.42);
+      z-index: 50;
+      padding: 16px;
+      overflow-y: auto;
+      background: rgba(20, 40, 18, 0.48);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 12px;
-      z-index: 20;
     }
 
     .modal-overlay.active {
@@ -201,42 +212,42 @@
     .parchment-card {
       width: 100%;
       max-width: 560px;
-      max-height: 100%;
-      overflow-y: auto;
+      margin: auto;
       background: var(--cream);
       border: 4px solid var(--wood-dark);
       box-shadow: inset 0 0 0 3px var(--cream-dark), 6px 6px 0 rgba(0,0,0,0.3);
-      padding: 14px 16px;
+      padding: 16px 18px;
       color: var(--ink);
     }
 
     .card-title {
-      font-size: clamp(11px, 1.9vw, 14px);
+      font-size: clamp(11px, 2vw, 14px);
       text-align: center;
       margin: 0 0 12px;
       color: var(--rose-pink-dark);
-      line-height: 1.5;
+      line-height: 1.6;
     }
 
     .field-label {
-      font-size: 9px;
+      font-size: 10px;
       color: var(--wood-mid);
-      margin: 10px 0 6px;
+      margin: 12px 0 6px;
       display: block;
     }
 
     .chip-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 7px;
       align-items: center;
     }
 
     .chip-btn {
       font-family: var(--px-font);
-      font-size: 9px;
+      font-size: 10px;
       line-height: 1.4;
-      padding: 7px 9px;
+      min-height: 36px;
+      padding: 8px 10px;
       background: #fef9c3;
       color: var(--ink);
       border: 2px solid var(--wood-dark);
@@ -252,8 +263,9 @@
 
     .px-input {
       font-family: var(--px-font);
-      font-size: 9px;
-      padding: 6px 8px;
+      font-size: 10px;
+      min-height: 36px;
+      padding: 8px 10px;
       border: 2px solid var(--wood-dark);
       background: #ffffff;
       color: var(--ink);
@@ -262,11 +274,11 @@
 
     .px-input.full {
       width: 100%;
-      margin-top: 6px;
+      margin-top: 8px;
     }
 
     .submit-row {
-      margin-top: 14px;
+      margin-top: 16px;
       display: flex;
       justify-content: center;
     }
@@ -274,11 +286,12 @@
     /* Official Date Ticket */
     .ticket-wrap {
       width: 100%;
-      max-width: 500px;
+      max-width: 520px;
+      margin: auto;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
     }
 
     .ticket-card {
@@ -286,33 +299,33 @@
       background: #fffdf5;
       border: 4px solid var(--wood-dark);
       box-shadow: inset 0 0 0 4px #fbcfe8, 6px 6px 0 rgba(0,0,0,0.3);
-      padding: 14px 16px;
+      padding: 16px 18px;
       position: relative;
     }
 
     .ticket-header {
       text-align: center;
-      font-size: clamp(10px, 1.8vw, 13px);
+      font-size: clamp(10px, 2vw, 13px);
       color: var(--rose-pink-dark);
-      padding-bottom: 8px;
+      padding-bottom: 10px;
       border-bottom: 3px dashed var(--wood-light);
       line-height: 1.5;
     }
 
     .ticket-names {
       text-align: center;
-      font-size: clamp(11px, 2vw, 15px);
+      font-size: clamp(12px, 2.2vw, 15px);
       color: var(--ink);
-      margin: 10px 0 8px;
+      margin: 12px 0 10px;
     }
 
     .ticket-grid {
       background: var(--cream-dark);
       border: 2px solid var(--wood-dark);
-      padding: 10px;
+      padding: 12px;
       display: grid;
-      gap: 8px;
-      font-size: clamp(9px, 1.4vw, 10px);
+      gap: 10px;
+      font-size: clamp(10px, 1.5vw, 11px);
       line-height: 1.5;
     }
 
@@ -333,20 +346,22 @@
     }
 
     .ticket-footer {
-      margin-top: 10px;
-      padding-top: 8px;
+      margin-top: 12px;
+      padding-top: 10px;
       border-top: 3px dashed var(--wood-light);
       text-align: center;
-      font-size: 8px;
+      font-size: 9px;
       color: var(--wood-mid);
       letter-spacing: 0.5px;
+      line-height: 1.5;
     }
 
     .ticket-actions {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 8px;
+      gap: 10px;
+      width: 100%;
     }
 
     .action-primary {
@@ -362,16 +377,17 @@
 
     .sub-links {
       display: flex;
-      gap: 14px;
-      font-size: 8px;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
     }
 
     .link-btn {
       font-family: var(--px-font);
-      font-size: 8px;
+      font-size: 9px;
       background: var(--cream);
       border: 2px solid var(--wood-dark);
-      padding: 5px 8px;
+      padding: 7px 10px;
       color: var(--ink);
       cursor: pointer;
     }
@@ -380,27 +396,56 @@
       display: none !important;
     }
 
-    @media (max-width: 600px) {
+    @media (max-width: 680px) {
+      body {
+        padding: 0;
+        justify-content: flex-start;
+      }
+
+      .stage-shell {
+        min-height: 100dvh;
+        justify-content: center;
+        gap: 10px;
+        padding: 10px 0 18px;
+      }
+
+      .top-hud {
+        padding: 0 10px;
+      }
+
+      .meadow-frame {
+        border: none;
+        box-shadow: none;
+      }
+
+      .ask-tray {
+        padding: 4px 12px 0;
+      }
+
+      .music-label-full {
+        display: none;
+      }
+
+      .music-label-short {
+        display: inline;
+      }
+
       .parchment-card {
-        padding: 10px 12px;
+        padding: 14px 14px;
       }
+
       .ticket-card {
-        padding: 10px 12px;
-      }
-      .ask-bar {
-        gap: 12px;
+        padding: 14px 14px;
       }
     }
   </style>
 </head>
 <body>
-  <div class="meadow-frame" id="frame">
-    <canvas id="meadow" width="420" height="256"></canvas>
-
-    <!-- Top HUD -->
+  <div class="stage-shell">
+    <!-- Top HUD above canvas -->
     <div class="top-hud">
       <div class="banner" id="banner">
-        <span id="bannerText">Hey Fiona! Click the garden to water it ♥</span>
+        <span id="bannerText">Hey Fiona! Tap the garden to water it ♥</span>
         <span class="water-meter" id="waterMeter" aria-label="Water progress">
           <span class="water-pip"></span>
           <span class="water-pip"></span>
@@ -408,87 +453,93 @@
           <span class="water-pip"></span>
         </span>
       </div>
-      <button class="px-btn music-btn" id="musicBtn" type="button">♪ Music: ON</button>
+      <button class="px-btn music-btn" id="musicBtn" type="button">
+        <span class="music-label-full">♪ Music: ON</span>
+        <span class="music-label-short">♪ ON</span>
+      </button>
     </div>
 
-    <!-- Stage 3: Yes / Runaway No -->
-    <div class="ask-overlay" id="askOverlay">
-      <div class="ask-bar" id="askBar">
-        <button class="px-btn yes-btn" id="yesBtn" type="button">♥ YES!</button>
-        <button class="px-btn no-btn" id="noBtn" type="button">NO</button>
+    <!-- Meadow Viewport -->
+    <div class="meadow-frame" id="frame">
+      <canvas id="meadow" width="420" height="256"></canvas>
+    </div>
+
+    <!-- Stage 3: Yes / Runaway No below canvas -->
+    <div class="ask-tray" id="askTray">
+      <button class="px-btn yes-btn" id="yesBtn" type="button">♥ YES!</button>
+      <button class="px-btn no-btn" id="noBtn" type="button">NO</button>
+    </div>
+  </div>
+
+  <!-- Stage 4: Date & Activity Picker -->
+  <div class="modal-overlay" id="pickModal">
+    <div class="parchment-card">
+      <h2 class="card-title">Yay Fiona!! Let's plan our date ♥</h2>
+
+      <span class="field-label">1. Pick a day:</span>
+      <div class="chip-row" id="dayChips">
+        <button type="button" class="chip-btn" data-day-idx="0"></button>
+        <button type="button" class="chip-btn" data-day-idx="1"></button>
+        <button type="button" class="chip-btn" data-day-idx="2"></button>
+        <input type="date" id="customDate" class="px-input" aria-label="Custom date" />
+      </div>
+
+      <span class="field-label">2. Pick a time:</span>
+      <div class="chip-row" id="timeChips">
+        <button type="button" class="chip-btn" data-time="Morning">Morning</button>
+        <button type="button" class="chip-btn" data-time="Afternoon">Afternoon</button>
+        <button type="button" class="chip-btn" data-time="Sunset">Sunset</button>
+        <button type="button" class="chip-btn selected" data-time="Evening">Evening</button>
+      </div>
+
+      <span class="field-label">3. Pick an activity:</span>
+      <div class="chip-row" id="actChips">
+        <button type="button" class="chip-btn" data-act="☕ Coffee &amp; Walk">☕ Coffee &amp; Walk</button>
+        <button type="button" class="chip-btn selected" data-act="🍝 Cozy Dinner">🍝 Cozy Dinner</button>
+        <button type="button" class="chip-btn" data-act="🧺 Meadow Picnic">🧺 Meadow Picnic</button>
+        <button type="button" class="chip-btn" data-act="🎬 Movie &amp; Dessert">🎬 Movie &amp; Dessert</button>
+        <button type="button" class="chip-btn" data-act="🎨 Art &amp; Exploring">🎨 Art &amp; Exploring</button>
+        <button type="button" class="chip-btn" data-act="__custom__">✨ Something else</button>
+      </div>
+      <input type="text" id="customAct" class="px-input full hidden" maxlength="48" placeholder="Type your idea..." />
+
+      <div class="submit-row">
+        <button type="button" class="px-btn action-primary" id="createTicketBtn">♥ Create Our Ticket</button>
       </div>
     </div>
+  </div>
 
-    <!-- Stage 4: Date & Activity Picker -->
-    <div class="modal-overlay" id="pickModal">
-      <div class="parchment-card">
-        <h2 class="card-title">Yay Fiona!! Let's plan our date ♥</h2>
-
-        <span class="field-label">1. Pick a day:</span>
-        <div class="chip-row" id="dayChips">
-          <button type="button" class="chip-btn" data-day-idx="0"></button>
-          <button type="button" class="chip-btn" data-day-idx="1"></button>
-          <button type="button" class="chip-btn" data-day-idx="2"></button>
-          <input type="date" id="customDate" class="px-input" aria-label="Custom date" />
-        </div>
-
-        <span class="field-label">2. Pick a time:</span>
-        <div class="chip-row" id="timeChips">
-          <button type="button" class="chip-btn" data-time="Morning">Morning</button>
-          <button type="button" class="chip-btn" data-time="Afternoon">Afternoon</button>
-          <button type="button" class="chip-btn" data-time="Sunset">Sunset</button>
-          <button type="button" class="chip-btn selected" data-time="Evening">Evening</button>
-        </div>
-
-        <span class="field-label">3. Pick an activity:</span>
-        <div class="chip-row" id="actChips">
-          <button type="button" class="chip-btn" data-act="☕ Coffee &amp; Walk">☕ Coffee &amp; Walk</button>
-          <button type="button" class="chip-btn selected" data-act="🍝 Cozy Dinner">🍝 Cozy Dinner</button>
-          <button type="button" class="chip-btn" data-act="🧺 Meadow Picnic">🧺 Meadow Picnic</button>
-          <button type="button" class="chip-btn" data-act="🎬 Movie &amp; Dessert">🎬 Movie &amp; Dessert</button>
-          <button type="button" class="chip-btn" data-act="🎨 Art &amp; Exploring">🎨 Art &amp; Exploring</button>
-          <button type="button" class="chip-btn" data-act="__custom__">✨ Something else</button>
-        </div>
-        <input type="text" id="customAct" class="px-input full hidden" maxlength="48" placeholder="Type your idea..." />
-
-        <div class="submit-row">
-          <button type="button" class="px-btn action-primary" id="createTicketBtn">♥ Create Our Ticket</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Stage 5: Official Date Ticket -->
-    <div class="modal-overlay" id="ticketModal">
-      <div class="ticket-wrap">
-        <div class="ticket-card">
-          <div class="ticket-header">♥ OFFICIAL DATE TICKET ♥</div>
-          <div class="ticket-names">FIONA ♥ ZISHAAN</div>
-          <div class="ticket-grid">
-            <div class="ticket-row">
-              <span class="ticket-k">DATE:</span>
-              <span class="ticket-v" id="tDate">-</span>
-            </div>
-            <div class="ticket-row">
-              <span class="ticket-k">TIME:</span>
-              <span class="ticket-v" id="tTime">-</span>
-            </div>
-            <div class="ticket-row">
-              <span class="ticket-k">PLAN:</span>
-              <span class="ticket-v" id="tAct">-</span>
-            </div>
+  <!-- Stage 5: Official Date Ticket -->
+  <div class="modal-overlay" id="ticketModal">
+    <div class="ticket-wrap">
+      <div class="ticket-card">
+        <div class="ticket-header">♥ OFFICIAL DATE TICKET ♥</div>
+        <div class="ticket-names">FIONA ♥ ZISHAAN</div>
+        <div class="ticket-grid">
+          <div class="ticket-row">
+            <span class="ticket-k">DATE:</span>
+            <span class="ticket-v" id="tDate">-</span>
           </div>
-          <div class="ticket-footer">COZY MEADOW GARDEN · ADMIT TWO</div>
+          <div class="ticket-row">
+            <span class="ticket-k">TIME:</span>
+            <span class="ticket-v" id="tTime">-</span>
+          </div>
+          <div class="ticket-row">
+            <span class="ticket-k">PLAN:</span>
+            <span class="ticket-v" id="tAct">-</span>
+          </div>
         </div>
+        <div class="ticket-footer">COZY MEADOW GARDEN · ADMIT TWO</div>
+      </div>
 
-        <div class="ticket-actions">
-          <button type="button" class="px-btn action-primary" id="copyLinkBtn">🔗 Copy Ticket Link</button>
-          <button type="button" class="px-btn action-secondary" id="saveImgBtn">🖼 Save Ticket Image</button>
-        </div>
+      <div class="ticket-actions">
+        <button type="button" class="px-btn action-primary" id="copyLinkBtn">🔗 Copy Ticket Link</button>
+        <button type="button" class="px-btn action-secondary" id="saveImgBtn">🖼 Save Ticket Image</button>
+      </div>
 
-        <div class="sub-links">
-          <button type="button" class="link-btn" id="changePlanBtn">Change plan</button>
-          <button type="button" class="link-btn" id="replayBtn">Replay garden</button>
-        </div>
+      <div class="sub-links">
+        <button type="button" class="link-btn" id="changePlanBtn">Change plan</button>
+        <button type="button" class="link-btn" id="replayBtn">Replay garden</button>
       </div>
     </div>
   </div>
@@ -505,7 +556,6 @@
       let loopTimer = null;
       let step = 0;
 
-      // Gentle F-major cozy meadow waltz/lullaby (frequencies in Hz)
       const MELODY = [
         349.23, 440.00, 523.25, 440.00, 587.33, 523.25,
         440.00, 392.00, 349.23, 392.00, 440.00, 0,
@@ -555,7 +605,7 @@
         if (started) return;
         started = true;
         ensureCtx();
-        const tickMs = 310; // ~96 BPM 8th-note feel
+        const tickMs = 310;
         loopTimer = setInterval(() => {
           if (muted) return;
           const idx = step % MELODY.length;
@@ -599,20 +649,28 @@
     })();
 
     // =========================================================================
-    // 2. Dense Rose Bush Geometry & Pixel Message Rasterizer
+    // 2. Dense Rose Bush Geometry & Organic Growth Precomputation
     // =========================================================================
     const W = 420;
     const H = 256;
+    const GROW_DURATION = 9.5; // seconds
 
     const BUSH_LOBES = [
-      { cx: 210, cy: 126, rx: 104, ry: 76 }, // Center crown
-      { cx: 124, cy: 138, rx: 88,  ry: 70 }, // Mid-left
-      { cx: 296, cy: 138, rx: 88,  ry: 70 }, // Mid-right
-      { cx: 68,  cy: 166, rx: 52,  ry: 48 }, // Outer-left lower
-      { cx: 352, cy: 166, rx: 52,  ry: 48 }, // Outer-right lower
-      { cx: 148, cy: 174, rx: 92,  ry: 44 }, // Lower-left base
-      { cx: 272, cy: 174, rx: 92,  ry: 44 }  // Lower-right base
+      { cx: 210, cy: 126, rx: 104, ry: 76 },
+      { cx: 124, cy: 138, rx: 88,  ry: 70 },
+      { cx: 296, cy: 138, rx: 88,  ry: 70 },
+      { cx: 68,  cy: 166, rx: 52,  ry: 48 },
+      { cx: 352, cy: 166, rx: 52,  ry: 48 },
+      { cx: 148, cy: 174, rx: 92,  ry: 44 },
+      { cx: 272, cy: 174, rx: 92,  ry: 44 }
     ];
+
+    const ROOTS = [76, 114, 152, 190, 228, 266, 304, 342].map((x, i) => ({
+      x,
+      y: 212 + (i % 2) * 3,
+      maxH: 52 + ((i * 11) % 24),
+      curve: (i % 2 === 0 ? 1 : -1) * (4 + (i % 3) * 2)
+    }));
 
     function isInsideBush(x, y, margin = 0) {
       if (y > 216 - margin) return false;
@@ -677,7 +735,7 @@
                 roses.push({
                   x: rx,
                   y: ry,
-                  threshold: 0.58 + (lineIdx * 0.11) + ((colCursor + c) / Math.max(1, totalCols)) * 0.14,
+                  threshold: 0.64 + (lineIdx * 0.08) + ((colCursor + c) / Math.max(1, totalCols)) * 0.09,
                   variant: (orderIdx++) % 2
                 });
               }
@@ -696,7 +754,20 @@
       return n - Math.floor(n);
     }
 
-    // Precompute dense bush leaf puffs
+    function nearestRoot(x, y) {
+      let best = ROOTS[0];
+      let bestDist = Infinity;
+      for (let i = 0; i < ROOTS.length; i++) {
+        const d = Math.hypot(x - ROOTS[i].x, y - ROOTS[i].y);
+        if (d < bestDist) {
+          bestDist = d;
+          best = ROOTS[i];
+        }
+      }
+      return { root: best, dist: bestDist };
+    }
+
+    // Precompute organic leaf puffs tied to nearest root sprout
     const leafPuffs = [];
     for (let y = 48; y <= 217; y += 5) {
       for (let x = 14; x <= 406; x += 5) {
@@ -704,8 +775,22 @@
           const h = hash2d(x, y);
           const jx = Math.round((h - 0.5) * 3);
           const jy = Math.round((hash2d(y, x) - 0.5) * 3);
+          const fx = x + jx;
+          const fy = y + jy;
+          const { root, dist } = nearestRoot(fx, fy);
+          const distNorm = Math.min(1, dist / 155);
+          const startT = 0.06 + distNorm * 0.24 + h * 0.06;
+          const durT = 0.20 + hash2d(fy, fx) * 0.08;
           const shade = h < 0.25 ? '#14532d' : h < 0.65 ? '#166534' : h < 0.9 ? '#15803d' : '#22c55e';
-          leafPuffs.push({ x: x + jx, y: y + jy, s: h > 0.7 ? 7 : 6, c: shade });
+          leafPuffs.push({
+            x: fx,
+            y: fy,
+            s: h > 0.7 ? 7 : 6,
+            c: shade,
+            root,
+            startT,
+            durT
+          });
         }
       }
     }
@@ -723,7 +808,6 @@
         const rx = Math.round(x + (h1 - 0.5) * 2);
         const ry = Math.round(y + (h2 - 0.5) * 2);
 
-        // Skip only exact overlap with pink letter rose centers so pink letters stay crisp
         let overlapsPink = false;
         for (let i = 0; i < pinkRoses.length; i++) {
           const pr = pinkRoses[i];
@@ -735,7 +819,7 @@
         if (overlapsPink) continue;
 
         const distCenter = Math.hypot(rx - 210, ry - 155) / 190;
-        const threshold = 0.28 + Math.min(0.42, distCenter * 0.34) + h1 * 0.14;
+        const threshold = 0.38 + Math.min(0.28, distCenter * 0.24) + h1 * 0.10;
         redRoses.push({
           x: rx,
           y: ry,
@@ -787,6 +871,7 @@
       canX: 210,
       canTilt: 0,
       drops: [],
+      growTime: 0,
       growProgress: 0,
       sparkles: [],
       hearts: [],
@@ -797,7 +882,6 @@
       selectedDate: '',
       selectedTime: 'Evening',
       selectedActivity: '🍝 Cozy Dinner',
-      customActivityText: '',
       noPos: null,
       lastPlinkThreshold: 0
     };
@@ -808,16 +892,35 @@
     }
 
     function drawRose7x7(cx, cy, isPink, scale, variant) {
-      if (scale <= 0.05) return;
+      if (scale <= 0.04) return;
       const x = cx - 3;
       const y = cy - 3;
-      if (scale < 0.45) {
-        px(cx - 1, cy - 1, 3, 3, '#15803d');
-        px(cx, cy - 2, 2, 2, isPink ? '#f472b6' : '#dc2626');
+
+      if (scale < 0.25) {
+        // Stage 1: tiny 2x2 green sepal bud
+        px(cx - 1, cy - 1, 2, 2, '#15803d');
         return;
       }
+      if (scale < 0.55) {
+        // Stage 2: closed 3x3 bud with green calyx
+        px(cx - 1, cy, 3, 2, '#15803d');
+        px(cx - 1, cy - 2, 3, 3, isPink ? '#be185d' : '#9f1239');
+        px(cx, cy - 1, 1, 1, isPink ? '#f472b6' : '#ef4444');
+        return;
+      }
+      if (scale < 0.82) {
+        // Stage 3: half-open 5x5 pixel rose
+        const cOuter = isPink ? '#be185d' : '#881337';
+        const cInner = isPink ? '#f472b6' : '#dc2626';
+        const cHi = isPink ? '#fbcfe8' : '#fca5a5';
+        px(cx - 2, cy - 2, 5, 5, cOuter);
+        px(cx - 1, cy - 1, 3, 3, cInner);
+        px(cx - 1, cy - 1, 1, 1, cHi);
+        return;
+      }
+
+      // Stage 4: full 7x7 shaded pixel rose
       if (isPink) {
-        // Crisp 7x7 bright pink pixel rose with dark leaf corners
         px(x, y, 1, 1, '#14532d');
         px(x + 6, y, 1, 1, '#14532d');
         px(x, y + 6, 1, 1, '#14532d');
@@ -829,7 +932,6 @@
         px(x + 2, y + 2, 2, 2, '#fff5f7');
         if (variant === 1) px(x + 4, y + 4, 1, 1, '#fbcfe8');
       } else {
-        // Dense red pixel rose with 3 subtle shade variants
         const cDark = variant === 0 ? '#7f1d1d' : variant === 1 ? '#881337' : '#6b0f1a';
         const cMid = variant === 0 ? '#b91c1c' : variant === 1 ? '#be123c' : '#9f1239';
         const cHi = variant === 0 ? '#ef4444' : variant === 1 ? '#e11d48' : '#dc2626';
@@ -843,12 +945,10 @@
     }
 
     function drawMeadowBackground(sunFactor) {
-      // Banded pixel sky
       px(0, 0, W, 56, '#6ec6f5');
       px(0, 56, W, 50, '#93dbfa');
       px(0, 106, W, 52, '#c5ecfd');
 
-      // Rising golden pixel sun + warm beams
       if (sunFactor > 0) {
         const sy = 96 - sunFactor * 74;
         const sx = 342;
@@ -865,7 +965,6 @@
         ctx.fill();
       }
 
-      // Drifting fluffy pixel clouds
       const c1 = ((state.tick * 0.18) % (W + 70)) - 50;
       const c2 = (((state.tick * 0.12) + 190) % (W + 70)) - 50;
       const c3 = (((state.tick * 0.15) + 330) % (W + 70)) - 50;
@@ -875,7 +974,6 @@
         px(cx + 2, cy + 7, cw - 4, 2, '#e0f2fe');
       });
 
-      // Distant rolling meadow hills
       for (let hx = 0; hx < W; hx += 4) {
         const h1 = Math.round(Math.sin(hx * 0.025) * 10 + 136);
         px(hx, h1, 4, 185 - h1, '#65c466');
@@ -883,7 +981,6 @@
         px(hx, h2, 4, 185 - h2, '#4db353');
       }
 
-      // Wooden picket fence across y = 148..182
       px(0, 158, W, 5, '#c67d3b');
       px(0, 171, W, 5, '#9a5b25');
       for (let fx = 6; fx < W; fx += 20) {
@@ -892,7 +989,6 @@
         px(fx + 1, 150, 2, 32, '#c67d3b');
       }
 
-      // Foreground meadow grass
       px(0, 180, W, 76, '#4ade80');
       px(0, 180, W, 4, '#22c55e');
       for (let gx = 10; gx < W; gx += 26) {
@@ -901,13 +997,11 @@
         px(gx + 2, gy - 2, 2, 2, '#22c55e');
       }
 
-      // Tiny meadow daisies
       [[22, 232], [386, 228], [398, 240], [34, 244]].forEach(([dx, dy]) => {
         px(dx, dy, 4, 4, '#ffffff');
         px(dx + 1, dy + 1, 2, 2, '#facc15');
       });
 
-      // Cute wooden signpost on the left ("FIONA")
       px(16, 174, 4, 24, '#6d3c14');
       px(5, 160, 30, 16, '#6d3c14');
       px(7, 162, 26, 12, '#c67d3b');
@@ -916,7 +1010,6 @@
       ctx.textAlign = 'center';
       ctx.fillText('FIONA', 20, 170);
 
-      // Garden soil bed (darkens as watered)
       const wet = Math.min(1, state.waterCount / state.maxWater);
       const soilOuter = wet > 0.5 ? '#3b1a06' : '#5c280b';
       const soilInner = wet > 0.5 ? '#52260a' : '#78350f';
@@ -939,60 +1032,93 @@
       px(-23, -4, 10, 4, '#0284c7');
       px(-27, -6, 5, 8, '#0369a1');
       ctx.restore();
+
+      if (state.waterCount === 0) {
+        const tapBob = Math.sin(state.tick * 0.14) * 2;
+        px(x - 12, y - 24 + tapBob, 24, 10, '#fffbeb');
+        px(x - 12, y - 24 + tapBob, 24, 1, '#4a2810');
+        px(x - 12, y - 15 + tapBob, 24, 1, '#4a2810');
+        ctx.fillStyle = '#3b1d0a';
+        ctx.font = 'bold 6px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('TAP!', x, y - 17 + tapBob);
+      }
     }
 
     function drawSprouts(count) {
-      const spots = [76, 114, 152, 190, 228, 266, 304, 342];
-      spots.forEach((sx, i) => {
-        const sy = 212 + (i % 2) * 4;
-        px(sx, sy, 4, 3, '#451a03');
+      ROOTS.forEach((rt) => {
+        px(rt.x, rt.y, 4, 3, '#451a03');
         if (count > 0) {
           const h = Math.min(10, count * 2.5);
-          px(sx + 1, sy - h, 2, h, '#22c55e');
-          px(sx - 2, sy - h, 3, 2, '#86efac');
-          if (count >= 2) px(sx + 3, sy - h + 2, 3, 2, '#16a34a');
+          px(rt.x + 1, rt.y - h, 2, h, '#22c55e');
+          px(rt.x - 2, rt.y - h, 3, 2, '#86efac');
+          if (count >= 2) px(rt.x + 3, rt.y - h + 2, 3, 2, '#16a34a');
+        }
+      });
+    }
+
+    function drawGrowingStems(progress) {
+      const stemPhase = Math.min(1, progress / 0.34);
+      ROOTS.forEach((rt, idx) => {
+        px(rt.x, rt.y, 4, 3, '#451a03');
+        const h = 10 + stemPhase * (rt.maxH - 10);
+        const steps = Math.floor(h / 2);
+        for (let s = 0; s < steps; s++) {
+          const frac = s / Math.max(1, steps);
+          const cx = rt.x + Math.sin(frac * Math.PI) * rt.curve * stemPhase;
+          const cy = rt.y - s * 2;
+          px(cx, cy, 2, 3, '#15803d');
+          if (s > 6 && s % 7 === 0) {
+            const side = (s + idx) % 2 === 0 ? -4 : 3;
+            px(cx + side, cy, 4, 2, '#22c55e');
+            px(cx + side + (side < 0 ? 1 : 0), cy - 1, 2, 1, '#86efac');
+          }
         }
       });
     }
 
     function drawRoseBush(progress) {
-      if (progress <= 0.02) return;
-      // Phase A (0..0.38): bush foliage grows up from soil (y=216) to full height (y=48)
-      const bushGrow = Math.min(1, progress / 0.38);
-      const minVisibleY = 216 - bushGrow * 170;
+      if (progress <= 0) return;
 
+      // Phase 1: Stems grow smoothly from the 8 watered sprouts
+      drawGrowingStems(progress);
+
+      // Phase 2: Organic leaf puffs swell outward & upward from their nearest root
       for (let i = 0; i < leafPuffs.length; i++) {
         const lf = leafPuffs[i];
-        if (lf.y >= minVisibleY) {
-          px(lf.x - 2, lf.y - 2, lf.s, lf.s, lf.c);
-        }
+        const t = Math.max(0, Math.min(1, (progress - lf.startT) / lf.durT));
+        if (t <= 0) continue;
+        const ease = 1 - Math.pow(1 - t, 3);
+        const curX = lf.root.x + (lf.x - lf.root.x) * (0.2 + 0.8 * ease);
+        const curY = lf.root.y + (lf.y - lf.root.y) * ease;
+        const curS = Math.max(2, Math.round(lf.s * (0.35 + 0.65 * ease)));
+        px(curX - curS / 2, curY - curS / 2, curS, curS, lf.c);
       }
 
-      // Phase B (0.28..0.78): dense red roses bloom across the bush
+      // Phase 3: Dense red roses unfurl across the bush
       for (let i = 0; i < redRoses.length; i++) {
         const rr = redRoses[i];
-        if (rr.y < minVisibleY + 4) continue;
         const local = (progress - rr.threshold) / 0.14;
         if (local > 0) {
           drawRose7x7(rr.x, rr.y, false, Math.min(1, local), rr.variant);
         }
       }
 
-      // Phase C (0.58..1.00): pink roses bloom inside the bush to spell the message
+      // Phase 4: Pink roses unfurl inside the bush to spell the message
       for (let i = 0; i < pinkRoses.length; i++) {
         const pr = pinkRoses[i];
-        const local = (progress - pr.threshold) / 0.12;
+        const local = (progress - pr.threshold) / 0.10;
         if (local > 0) {
           drawRose7x7(pr.x, pr.y, true, Math.min(1, local), pr.variant);
         }
       }
     }
 
-    function drawButterflies() {
+    function drawButterflies(dtScale) {
       if (state.growProgress < 0.92) return;
       const flap = Math.floor(state.tick / 8) % 2;
       state.butterflies.forEach(b => {
-        b.x += b.vx;
+        b.x += b.vx * dtScale;
         if (b.x < 55 || b.x > 365) b.vx *= -1;
         const by = b.y + Math.sin(state.tick * 0.08 + b.phase) * 5;
         px(b.x, by, 2, 3, '#3b1d0a');
@@ -1026,7 +1152,7 @@
       });
     }
 
-    function render() {
+    function render(dtScale) {
       const sunFactor = state.stage === 'water'
         ? 0
         : state.stage === 'grow'
@@ -1040,7 +1166,7 @@
         drawWateringCan(state.canX, 152 + bob, state.canTilt);
       } else {
         drawRoseBush(state.growProgress);
-        drawButterflies();
+        drawButterflies(dtScale);
       }
       drawParticles();
     }
@@ -1051,7 +1177,7 @@
     const bannerEl = document.getElementById('banner');
     const bannerTextEl = document.getElementById('bannerText');
     const waterMeterEl = document.getElementById('waterMeter');
-    const askOverlay = document.getElementById('askOverlay');
+    const askTray = document.getElementById('askTray');
     const pickModal = document.getElementById('pickModal');
     const ticketModal = document.getElementById('ticketModal');
     const yesBtn = document.getElementById('yesBtn');
@@ -1066,13 +1192,13 @@
 
       if (state.stage === 'water') {
         bannerTextEl.textContent = state.waterCount === 0
-          ? 'Hey Fiona! Click the garden to water it ♥'
+          ? 'Hey Fiona! Tap the garden to water it ♥'
           : `Watering... (${state.waterCount}/${state.maxWater})`;
       } else if (state.stage === 'grow') {
         bannerTextEl.textContent = 'Here comes the sunshine...';
       }
 
-      askOverlay.classList.toggle('active', state.stage === 'ask');
+      askTray.classList.toggle('active', state.stage === 'ask');
       pickModal.classList.toggle('active', state.stage === 'pick');
       ticketModal.classList.toggle('active', state.stage === 'ticket');
     }
@@ -1081,23 +1207,26 @@
       state.stage = next;
       if (next === 'water') {
         state.waterCount = 0;
+        state.growTime = 0;
         state.growProgress = 0;
         state.drops = [];
         state.hearts = [];
         state.noPos = null;
+        noBtn.style.position = '';
         noBtn.style.left = '';
         noBtn.style.top = '';
+        noBtn.style.zIndex = '';
       } else if (next === 'grow') {
+        state.growTime = 0;
         state.growProgress = 0;
-        state.lastPlinkThreshold = 0.55;
+        state.lastPlinkThreshold = 0.62;
       } else if (next === 'ask' || next === 'pick' || next === 'ticket') {
         state.growProgress = 1;
       }
       updateStageUI();
     }
 
-    // Watering interaction
-    canvas.addEventListener('mousemove', (e) => {
+    canvas.addEventListener('pointermove', (e) => {
       if (state.stage !== 'water') return;
       const rect = canvas.getBoundingClientRect();
       const x = ((e.clientX - rect.left) / rect.width) * W;
@@ -1129,15 +1258,16 @@
       }
     });
 
-    // Music toggle
     const musicBtn = document.getElementById('musicBtn');
+    const musicFull = musicBtn.querySelector('.music-label-full');
+    const musicShort = musicBtn.querySelector('.music-label-short');
     musicBtn.addEventListener('click', () => {
       AudioEngine.unlockAndPlay();
       const m = AudioEngine.toggleMute();
-      musicBtn.textContent = m ? '♪ Music: OFF' : '♪ Music: ON';
+      musicFull.textContent = m ? '♪ Music: OFF' : '♪ Music: ON';
+      musicShort.textContent = m ? '♪ OFF' : '♪ ON';
     });
 
-    // Stage 3: Yes & Runaway No
     yesBtn.addEventListener('click', () => {
       AudioEngine.unlockAndPlay();
       AudioEngine.playYesFanfare();
@@ -1154,43 +1284,35 @@
 
     function moveNoButton(e) {
       e.preventDefault();
-      const frameRect = document.getElementById('frame').getBoundingClientRect();
       const yesRect = yesBtn.getBoundingClientRect();
       const noRect = noBtn.getBoundingClientRect();
-      const curX = state.noPos ? state.noPos.x : 0;
-      const curY = state.noPos ? state.noPos.y : 0;
+      const pad = 16;
+      const maxX = Math.max(pad, window.innerWidth - noRect.width - pad);
+      const maxY = Math.max(pad, window.innerHeight - noRect.height - pad);
+      const curX = state.noPos ? state.noPos.x : noRect.left;
+      const curY = state.noPos ? state.noPos.y : noRect.top;
 
-      const maxDx = Math.max(80, frameRect.width * 0.32);
-      const maxDy = Math.max(70, frameRect.height * 0.52);
-
-      let dx = 0, dy = 0, tries = 0;
-      while (tries < 25) {
+      let nx = pad, ny = pad, tries = 0;
+      while (tries < 30) {
         tries++;
-        dx = (Math.random() * 2 - 1) * maxDx;
-        dy = -Math.random() * maxDy;
-        const dist = Math.hypot(dx - curX, dy - curY);
-        if (dist < 60) continue;
+        nx = pad + Math.random() * (maxX - pad);
+        ny = pad + Math.random() * (maxY - pad);
+        if (Math.hypot(nx - curX, ny - curY) < 80) continue;
 
-        const nextLeft = noRect.left - curX + dx;
-        const nextTop = noRect.top - curY + dy;
         const overlapsYes = !(
-          nextLeft + noRect.width < yesRect.left - 8 ||
-          nextLeft > yesRect.right + 8 ||
-          nextTop + noRect.height < yesRect.top - 8 ||
-          nextTop > yesRect.bottom + 8
+          nx + noRect.width < yesRect.left - 10 ||
+          nx > yesRect.right + 10 ||
+          ny + noRect.height < yesRect.top - 10 ||
+          ny > yesRect.bottom + 10
         );
-        const insideFrame = (
-          nextLeft >= frameRect.left + 8 &&
-          nextLeft + noRect.width <= frameRect.right - 8 &&
-          nextTop >= frameRect.top + 8 &&
-          nextTop + noRect.height <= frameRect.bottom - 8
-        );
-        if (!overlapsYes && insideFrame) break;
+        if (!overlapsYes) break;
       }
 
-      state.noPos = { x: dx, y: dy };
-      noBtn.style.left = `${Math.round(dx)}px`;
-      noBtn.style.top = `${Math.round(dy)}px`;
+      state.noPos = { x: nx, y: ny };
+      noBtn.style.position = 'fixed';
+      noBtn.style.zIndex = '40';
+      noBtn.style.left = `${Math.round(nx)}px`;
+      noBtn.style.top = `${Math.round(ny)}px`;
     }
 
     noBtn.addEventListener('click', moveNoButton);
@@ -1200,7 +1322,7 @@
     // 6. Date & Activity Picker + Official Ticket
     // =========================================================================
     function getUpcomingWeekendDates() {
-      const targets = [5, 6, 0]; // Fri, Sat, Sun
+      const targets = [5, 6, 0];
       const now = new Date();
       return targets.map(dow => {
         const d = new Date(now);
@@ -1225,7 +1347,6 @@
         customDateInput.value = '';
       });
     });
-    // Default to upcoming Saturday
     dayBtns[1].classList.add('selected');
     state.selectedDate = weekendDays[1].label;
 
@@ -1357,29 +1478,35 @@
     });
 
     // =========================================================================
-    // 7. Main Animation Loop & Initial Load
+    // 7. Delta-Time Animation Loop & Initial Load
     // =========================================================================
-    function loop() {
-      state.tick++;
-      state.canTilt *= 0.88;
+    let lastTime = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+      lastTime = now;
+      const dtScale = dt * 60;
+
+      state.tick += dtScale;
+      state.canTilt *= Math.pow(0.88, dtScale);
 
       if (state.drops.length) {
-        state.drops.forEach(d => { d.y += d.vy; });
+        state.drops.forEach(d => { d.y += d.vy * dtScale; });
         state.drops = state.drops.filter(d => d.y < 214);
       }
 
       if (state.hearts.length) {
         state.hearts.forEach(h => {
-          h.x += h.vx;
-          h.y += h.vy;
+          h.x += h.vx * dtScale;
+          h.y += h.vy * dtScale;
         });
         state.hearts = state.hearts.filter(h => h.y > -10);
       }
 
       if (state.stage === 'grow') {
-        state.growProgress = Math.min(1, state.growProgress + 0.0022); // ~7.5 seconds at 60fps
+        state.growTime += dt;
+        state.growProgress = Math.min(1, state.growTime / GROW_DURATION);
         if (state.growProgress > state.lastPlinkThreshold && state.growProgress < 0.98) {
-          state.lastPlinkThreshold += 0.065;
+          state.lastPlinkThreshold += 0.055;
           AudioEngine.playBloomPlink(Math.floor(state.growProgress * 12));
           state.sparkles.push({
             x: 80 + Math.random() * 260,
@@ -1393,22 +1520,21 @@
       }
 
       if (state.sparkles.length) {
-        state.sparkles.forEach(s => { s.ttl--; s.y -= 0.25; });
+        state.sparkles.forEach(s => { s.ttl -= dtScale; s.y -= 0.25 * dtScale; });
         state.sparkles = state.sparkles.filter(s => s.ttl > 0);
       }
 
-      render();
+      render(dtScale);
       requestAnimationFrame(loop);
     }
 
-    // On page load: check #ticket=... hash so Zishaan can open Fiona's link and see the ticket
     const existingTicket = decodeTicket(window.location.hash);
     if (existingTicket) {
       showTicket(existingTicket);
     } else {
       updateStageUI();
     }
-    loop();
+    requestAnimationFrame(loop);
   </script>
 </body>
 </html>
